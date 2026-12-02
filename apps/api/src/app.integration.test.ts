@@ -64,7 +64,7 @@ describe('API HTTP layer', () => {
     app = moduleRef.createNestApplication<NestFastifyApplication>(
       new FastifyAdapter({ genReqId: generateRequestId, requestIdHeader: false }),
     );
-    configureApp(app, app.get(APP_CONFIG));
+    await configureApp(app, app.get(APP_CONFIG));
     await app.init();
     await app.getHttpAdapter().getInstance().ready();
   });

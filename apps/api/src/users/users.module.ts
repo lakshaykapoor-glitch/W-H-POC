@@ -1,7 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { MeController } from './me.controller';
 import { UsersService } from './users.service';
 
+@Global()
 @Module({
   controllers: [MeController],
   providers: [UsersService],
