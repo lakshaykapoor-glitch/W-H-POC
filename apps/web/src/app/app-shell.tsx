@@ -17,7 +17,7 @@ export function AppShell() {
   const me = useMe();
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex h-full flex-col">
       {mode === 'dev' ? (
         <div className="bg-attention-wash px-6 py-1.5 text-xs text-attention" role="status">
           Local development mode: signed in as the developer user. Never use this mode with real
@@ -39,9 +39,14 @@ export function AppShell() {
           >
             Home
           </NavLink>
-          <span className="rounded-md px-2.5 py-1.5 text-ink-3" title="Available from milestone M1">
+          <NavLink
+            to="/opportunities"
+            className={({ isActive }) =>
+              `rounded-md px-2.5 py-1.5 no-underline ${isActive ? 'bg-canvas font-semibold text-ink' : 'text-ink-2'}`
+            }
+          >
             Opportunities
-          </span>
+          </NavLink>
         </nav>
         <div className="ml-auto flex items-center gap-3">
           {me.data ? <span className="text-xs text-ink-2">{me.data.displayName}</span> : null}
@@ -53,7 +58,7 @@ export function AppShell() {
           </span>
         </div>
       </header>
-      <main className="flex-1">
+      <main className="min-h-0 flex-1 overflow-auto">
         <Outlet />
       </main>
     </div>

@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useAuth } from '@/features/auth/auth-context';
 import { createApiClient } from './client';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
+export const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
 
 export function useApiClient() {
   const { getAccessToken } = useAuth();
