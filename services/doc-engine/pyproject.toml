@@ -42,3 +42,5 @@ strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Source first on the path, so `pytest` and `python -m pytest` behave the same (tests import tests.conftest).
+pythonpath = ["."]
