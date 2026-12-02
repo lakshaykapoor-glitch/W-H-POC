@@ -30,7 +30,7 @@ Legend: ✅ done and verified · 🟡 done, verification pending · ⬜ not star
 | 14 | Document engine skeleton (FastAPI, service-token auth, problem+json errors, Dockerfile, tests) | ✅ | 4 tests pass in Docker (test fixed to read the configured service token) |
 | 15 | docker-compose (PostgreSQL 17, Azurite, Gotenberg 8, doc-engine) | ✅ | All 4 containers running and healthy (PostgreSQL on host port 5433) |
 | 16 | README (setup), DEVELOPMENT_STATUS | ✅ | |
-| 17 | CI pipeline (GitHub Actions: TypeScript build/typecheck/lint/test/format; migrations on real PostgreSQL; doc-engine lint/test/image) | 🟡 | `.github/workflows/ci.yml` passes actionlint and its steps pass locally; **first run on GitHub pending** (repository not yet pushed) |
+| 17 | CI pipeline (GitHub Actions: TypeScript build/typecheck/lint/test/format; migrations on real PostgreSQL; doc-engine lint/test/image) | ✅ | Green on `develop` (run 46820156936, commit bb3aa5e). First run failed on a ruff line-length error and a missing Prisma client generation step; both fixed |
 
 ### Verification performed
 | Check | Result |
