@@ -1,0 +1,16 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Native build steps allowed during install (pnpm 10 blocks lifecycle scripts by default).
+onlyBuiltDependencies:
+  - '@nestjs/core'
+  - '@prisma/client'
+  - '@prisma/engines'
+  - '@swc/core'
+  - 'esbuild'
+  - 'prisma'
+
+# One version of Node type definitions across the workspace (avoids duplicate Vite/Rollup types).
+overrides:
+  '@types/node': '^20.19.43'

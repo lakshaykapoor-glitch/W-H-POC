@@ -1,0 +1,68 @@
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Map design tokens to Tailwind utilities: bg-surface, text-ink-2, border-rule, … */
+@theme inline {
+  --color-canvas: var(--wh-canvas);
+  --color-surface: var(--wh-surface);
+  --color-surface-sunken: var(--wh-surface-sunken);
+  --color-rule: var(--wh-rule);
+  --color-ink: var(--wh-ink);
+  --color-ink-2: var(--wh-ink-2);
+  --color-ink-3: var(--wh-ink-3);
+  --color-accent: var(--wh-accent);
+  --color-accent-hover: var(--wh-accent-hover);
+  --color-accent-wash: var(--wh-accent-wash);
+  --color-on-accent: var(--wh-on-accent);
+  --color-trace: var(--wh-trace);
+  --color-trace-wash: var(--wh-trace-wash);
+  --color-attention: var(--wh-attention);
+  --color-attention-wash: var(--wh-attention-wash);
+  --color-critical: var(--wh-critical);
+  --color-critical-wash: var(--wh-critical-wash);
+  --font-sans: 'Geist Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
+  --radius-control: 6px;
+  --radius-panel: 8px;
+  --radius-dialog: 12px;
+  --shadow-popover: var(--wh-shadow-popover);
+  --shadow-dialog: var(--wh-shadow-dialog);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--wh-canvas);
+  color: var(--wh-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--wh-accent);
+  outline-offset: 2px;
+}
+
+/* Numbers, cell references, versions and fingerprints. */
+.font-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

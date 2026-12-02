@@ -1,0 +1,70 @@
+/*
+ * Design tokens (UI_UX_GUIDELINES.md §7). Components use these through Tailwind theme
+ * variables (index.css) — never raw hex values.
+ */
+:root {
+  --wh-canvas: #f3f4f6;
+  --wh-surface: #ffffff;
+  --wh-surface-sunken: #eceef1;
+  --wh-rule: #e1e4e8;
+  --wh-ink: #0e1318;
+  --wh-ink-2: #4a5561;
+  --wh-ink-3: #5f6973;
+  --wh-accent: #2546d6;
+  --wh-accent-hover: #1b36a8;
+  --wh-accent-wash: #eef1fd;
+  --wh-on-accent: #ffffff;
+  --wh-trace: #0b7a6c;
+  --wh-trace-wash: #e8f5f2;
+  --wh-attention: #a35a00;
+  --wh-attention-wash: #fdf3e4;
+  --wh-critical: #b3261e;
+  --wh-critical-wash: #fff6f5;
+  --wh-shadow-popover: 0 16px 40px rgb(14 19 24 / 0.16);
+  --wh-shadow-dialog: 0 24px 60px rgb(14 19 24 / 0.3);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --wh-canvas: #0d1014;
+    --wh-surface: #151a20;
+    --wh-surface-sunken: #0a0d10;
+    --wh-rule: #232a32;
+    --wh-ink: #e8ecf0;
+    --wh-ink-2: #a3afbb;
+    --wh-ink-3: #8a96a2;
+    --wh-accent: #7d93ff;
+    --wh-accent-hover: #9daeff;
+    --wh-accent-wash: #1a2240;
+    --wh-on-accent: #0d1014;
+    --wh-trace: #3cc2ae;
+    --wh-trace-wash: #10302b;
+    --wh-attention: #e9a649;
+    --wh-attention-wash: #33260f;
+    --wh-critical: #f2867d;
+    --wh-critical-wash: #3a1b18;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --wh-canvas: #0d1014;
+  --wh-surface: #151a20;
+  --wh-surface-sunken: #0a0d10;
+  --wh-rule: #232a32;
+  --wh-ink: #e8ecf0;
+  --wh-ink-2: #a3afbb;
+  --wh-ink-3: #8a96a2;
+  --wh-accent: #7d93ff;
+  --wh-accent-hover: #9daeff;
+  --wh-accent-wash: #1a2240;
+  --wh-on-accent: #0d1014;
+  --wh-trace: #3cc2ae;
+  --wh-trace-wash: #10302b;
+  --wh-attention: #e9a649;
+  --wh-attention-wash: #33260f;
+  --wh-critical: #f2867d;
+  --wh-critical-wash: #3a1b18;
+  color-scheme: dark;
+}

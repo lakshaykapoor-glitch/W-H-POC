@@ -1,0 +1,59 @@
+# Local development infrastructure. Copy infra/docker/.env.example to infra/docker/.env first.
+# The API, worker and web app run on the host (pnpm dev); everything they depend on runs here.
+name: wh-sales-platform
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set in infra/docker/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in infra/docker/.env}
+      POSTGRES_DB: ${POSTGRES_DB:?set in infra/docker/.env}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Azure Blob Storage emulator (MIT). Connection string: UseDevelopmentStorage=true
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    command:
+      ['azurite-blob', '--blobHost', '0.0.0.0', '--blobPort', '10000', '--skipApiVersionCheck']
+    ports:
+      - '${AZURITE_PORT:-10000}:10000'
+    volumes:
+      - azurite-data:/data
+
+  # LibreOffice-based PPTX → PDF renderer for previews (used from M6). No network needed.
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    ports:
+      - '${GOTENBERG_PORT:-3010}:3000'
+
+  doc-engine:
+    build:
+      context: ../../services/doc-engine
+    environment:
+      DOC_ENGINE_SERVICE_TOKEN: ${DOC_ENGINE_SERVICE_TOKEN:?set in infra/docker/.env}
+    ports:
+      - '${DOC_ENGINE_PORT:-8000}:8000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
+  azurite-data:

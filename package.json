@@ -1,0 +1,36 @@
+{
+  "name": "wh-sales-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sales Insight Studio: Excel to traceable, editable PowerPoint presentations",
+  "packageManager": "pnpm@10.34.1",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel --filter=@wh/api --filter=@wh/worker --filter=@wh/web --filter=./packages/*",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "infra:up": "docker compose -f infra/docker/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker/docker-compose.yml down",
+    "db:generate": "pnpm --filter @wh/db run generate",
+    "db:migrate": "pnpm --filter @wh/db run migrate:dev",
+    "db:seed": "pnpm --filter @wh/db run seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^20.19.43",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.1",
+    "turbo": "^2.11.13",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^3.2.7"
+  }
+}

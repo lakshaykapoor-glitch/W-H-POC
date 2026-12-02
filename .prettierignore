@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+.turbo
+pnpm-lock.yaml
+*.md
+test-data
+services/doc-engine
+packages/db/prisma/migrations

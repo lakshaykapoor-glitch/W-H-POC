@@ -1,0 +1,160 @@
+// Foundation tables for milestone M0 (DATABASE_SCHEMA.md §4.1, §4.8).
+// Business tables (files, facts, decks, …) are added in later milestones, one migration each.
+// Constraints Prisma cannot express (regex CHECKs, partial unique indexes, partitioning,
+// insert-only grants) are added as raw SQL in the migrations.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id            String   @id
+  name          String
+  entraTenantId String   @unique @map("entra_tenant_id") @db.Uuid
+  /// OrganizationSettings (validated in the API before writing)
+  settings      Json     @default("{}")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  users    AppUser[]
+  projects Project[]
+
+  @@map("organization")
+}
+
+model AppUser {
+  id             String    @id
+  organizationId String    @map("organization_id")
+  entraObjectId  String    @unique @map("entra_object_id") @db.Uuid
+  email          String
+  displayName    String    @map("display_name")
+  /// Cached from the token's `roles` claim at each sign-in
+  platformRoles  String[]  @map("platform_roles")
+  preferences    Json      @default("{}")
+  /// active | disabled
+  status         String    @default("active")
+  lastSignInAt   DateTime? @map("last_sign_in_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization    @relation(fields: [organizationId], references: [id])
+  memberships  ProjectMember[] @relation("member")
+
+  @@index([organizationId, email])
+  @@map("app_user")
+}
+
+model Project {
+  id             String    @id
+  organizationId String    @map("organization_id")
+  name           String
+  customerLabel  String?   @map("customer_label")
+  description    String?
+  defaultLocale  String    @default("en-GB") @map("default_locale")
+  createdBy      String    @map("created_by")
+  revision       Int       @default(1)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization    @relation(fields: [organizationId], references: [id])
+  members      ProjectMember[]
+
+  @@index([organizationId, deletedAt, updatedAt(sort: Desc)])
+  @@map("project")
+}
+
+model ProjectMember {
+  projectId String   @map("project_id")
+  userId    String   @map("user_id")
+  /// owner | editor | viewer
+  role      String
+  addedBy   String   @map("added_by")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    AppUser @relation("member", fields: [userId], references: [id])
+
+  @@id([projectId, userId])
+  @@index([userId])
+  @@map("project_member")
+}
+
+model Job {
+  id          String    @id
+  /// ingest | ai_mapping | deck_compose | ai_edit | export | preview | refresh | maintenance
+  type        String
+  projectId   String?   @map("project_id")
+  /// { kind, id }
+  target      Json
+  /// queued | running | succeeded | failed | cancelled
+  status      String    @default("queued")
+  progress    Int       @default(0) @db.SmallInt
+  stage       String?
+  /// { code, message, errorId } — user-safe only
+  error       Json?
+  pgbossJobId String?   @map("pgboss_job_id") @db.Uuid
+  requestedBy String?   @map("requested_by")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  startedAt   DateTime? @map("started_at") @db.Timestamptz(6)
+  finishedAt  DateTime? @map("finished_at") @db.Timestamptz(6)
+
+  events JobEvent[]
+
+  @@index([projectId, createdAt(sort: Desc)])
+  @@map("job")
+}
+
+model JobEvent {
+  jobId     String   @map("job_id")
+  seq       Int
+  stage     String
+  progress  Int      @db.SmallInt
+  message   String?
+  payload   Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@id([jobId, seq])
+  @@map("job_event")
+}
+
+/// Append-only (insert-only grants are applied in a later migration together with partitioning).
+model AuditEvent {
+  id             String   @id
+  organizationId String   @map("organization_id")
+  projectId      String?  @map("project_id")
+  /// user | system | ai
+  actorType      String   @map("actor_type")
+  actorId        String?  @map("actor_id")
+  action         String
+  targetType     String   @map("target_type")
+  targetId       String   @map("target_id")
+  /// IDs and metadata only, no business values (except override records)
+  details        Json     @default("{}")
+  requestId      String?  @map("request_id")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([projectId, createdAt(sort: Desc)])
+  @@index([targetType, targetId])
+  @@index([action, createdAt])
+  @@map("audit_event")
+}
+
+model IdempotencyRecord {
+  /// `{userId}:{Idempotency-Key}`
+  key            String   @id
+  requestHash    String   @map("request_hash") @db.Char(64)
+  responseStatus Int      @map("response_status") @db.SmallInt
+  responseBody   Json     @map("response_body")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt])
+  @@map("idempotency_record")
+}
