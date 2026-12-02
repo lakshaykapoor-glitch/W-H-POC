@@ -3,10 +3,44 @@
 | Item | Value |
 |---|---|
 | Last updated | 2026-12-02 |
-| Current milestone | **M0 — Foundation** (complete; verified end to end locally on 2026-12-02) |
-| Next milestone | M1 — Ingestion and Data Studio (after approval) |
+| Current milestone | **M1 — Ingestion and Data Studio** (built on `feature/m1-ingestion-data-studio`; in review) |
+| Previous milestone | M0 — Foundation (complete, CI green on `develop`) |
+| Next milestone | M2 — AI mapping and datasets (after M1 approval; needs D-2) |
 
 Legend: ✅ done and verified · 🟡 done, verification pending · ⬜ not started · ⏸ blocked on W&H input
+
+---
+
+## M1 — Ingestion and Data Studio
+
+| # | Area | Status | Notes |
+|---|---|---|---|
+| 1 | Database: `source_file`, `file_version`, `worksheet`, `region`, `validation_issue` + raw-SQL CHECKs (statuses, SHA format, rule IDs, decision consistency, blocking never acknowledged) | ✅ | Migration `20261202055859_m1_files_and_workbooks`; schema/migration sync checked in CI |
+| 2 | Document engine: `POST /v1/excel/extract` — guards (encrypted, old .xls, zip bombs, size/cell limits), two-pass reading, table detection, normalisation, formula lineage, validation rules, deterministic raw cell layer | ✅ | 39 tests; exactly the 19 documented findings on the synthetic workbook; number fidelity 100 % against the file's XML |
+| 3 | API: projects (create/list/get), multipart upload with duplicate detection and versions, workbook preview (sheets, cells ≤ 5,000, tables, findings), decisions, job status + SSE progress; project access (404 for non-members), audit, Idempotency-Key | ✅ | 12 database-backed tests (`apps/api/test/m1-api.db.test.ts`) + 5 HTTP tests |
+| 4 | Worker: ingest job — security-check hook → extraction → one-transaction store; narrated progress; typed engine errors | ✅ | Verified end to end locally |
+| 5 | Web: Opportunities, workspace + pipeline bar, Sources (byte progress, live narrative, failures with fix), Data Studio (grid, findings gutter, inspector, decisions, tables on/off, J/K/A) | 🟡 | 26 unit tests; all routes and data paths verified through the dev server. **Visual review in a browser by the team pending** (Chrome could not reach the local dev server from the automation session) |
+| 6 | Local stack: document engine uses Azurite | ✅ | |
+
+### Local end-to-end check (2026-12-02, synthetic workbook)
+| Step | Result |
+|---|---|
+| Create opportunity → upload | 202 with job; duplicate refused (409, points at existing copy); "upload anyway" works |
+| Progress over SSE | Security check → "Read 6 sheets · 27 formulas · 6 tables" → "Checked values · 19 findings" → "Ready · 13 findings need you" |
+| Stored results | 6 sheets, 6 tables, 19 findings (13 warnings, 6 info), flags (charts yes, macros no) |
+| Cells | Decimal strings as stored, merges, hidden row 13, comments; > 5,000 cells → 422 |
+| Decisions | Acknowledge/confirm saved with audit; open count drops; blocking cannot be acknowledged |
+
+### Verification performed
+| Check | Result |
+|---|---|
+| typecheck / lint / format | Clean in all workspaces (API now also checks `test/`) |
+| Tests | contracts 11, db 2, storage 3, API 14 + 12 database tests, worker 1, web 26, document engine 39 |
+
+### Changes made along the way
+- Decision endpoint returned 201; now 200 as documented in API_DOCUMENTATION §6.5.
+- Job queue start-up is shared, so two processors starting together can't start pg-boss twice.
+- API test hook timeout raised to 30 s (the in-process app boot exceeded 10 s only when the whole monorepo tested in parallel).
 
 ---
 
@@ -59,7 +93,7 @@ Local port notes for this machine: API on **3001** (3000 is used by another proj
 ## Upcoming
 | Milestone | Status | Blocked on |
 |---|---|---|
-| M1 Ingestion and Data Studio | ⬜ | Plan approval; W&H sample files (D-1, strongly preferred) |
+| M1 Ingestion and Data Studio | 🟡 in review | Validation with real W&H workbooks (D-1) |
 | M2 AI mapping and datasets | ⬜ | AI provider approval (D-2) |
 | M3 Composition and preview | ⬜ | W&H template (D-3) |
 | M4–M7 | ⬜ | — |
@@ -71,4 +105,8 @@ Local port notes for this machine: API on **3001** (3000 is used by another proj
 | TD-2 | API client is hand-written; OpenAPI is generated from Nest decorators, not yet from zod contracts | Contract generation pipeline in M1 |
 | TD-3 | Local Node is 20.20; target runtime is the current Node LTS | Pin the runtime image in CI/containers in M1 |
 | TD-4 | Azure Blob driver uses a connection string; managed identity variant pending hosting decision | M7 (D-6) |
-| TD-5 | Raw-SQL constraints from DATABASE_SCHEMA (regex CHECKs, insert-only grants, partitions) not yet added | With the tables they protect (M1+) |
+| TD-5 | Raw-SQL constraints: M1 tables have their CHECKs; insert-only grants and partitions not yet added | With the history tables (M3+) |
+| TD-6 | Data Studio grid loads rows in bands of ≤ 5,000 cells but is not virtualised | Virtualise when real workbooks show large sheets (D-1) |
+| TD-7 | Opportunities list has no "needs attention" filter: the project API doesn't return finding counts yet | Add counts to `GET /projects` in M2 |
+| TD-8 | Malware scanning is a hook only (no scanner locally) | Defender for Storage verdict in Azure (M7, D-6) |
+| TD-9 | Table ranges can't be edited yet (DEC-018) | After D-1 |

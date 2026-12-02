@@ -101,7 +101,8 @@ curl http://localhost:3000/api/v1/me -H "Authorization: Bearer dev"
 | `pnpm build` | Builds every workspace (Turborepo, cached) |
 | `pnpm typecheck` | TypeScript in strict mode everywhere |
 | `pnpm lint` | ESLint (flat config at the repo root) |
-| `pnpm test` | Unit and integration tests (Vitest) |
+| `pnpm test` | Unit and integration tests (Vitest). Database tests are skipped unless `TEST_DATABASE_URL` is set |
+| `TEST_DATABASE_URL=… pnpm --filter @wh/api exec vitest run test/` | API tests against a real database (see below) |
 | `pnpm format` / `pnpm format:check` | Prettier |
 | `pnpm infra:up` / `pnpm infra:down` | Start / stop local containers (data volumes are kept) |
 | `pnpm db:migrate` | Create and apply a migration after changing `schema.prisma` |
@@ -110,6 +111,19 @@ curl http://localhost:3000/api/v1/me -H "Authorization: Bearer dev"
 | `docker compose -f infra/docker/docker-compose.yml run --rm doc-engine ruff check app tests` | Document engine lint |
 
 A single workspace: `pnpm --filter @wh/api test`, `pnpm --filter @wh/web dev`, …
+
+### API database tests
+
+`apps/api/test/*.db.test.ts` exercise projects, uploads, workbook preview, findings, access rules
+and idempotency against PostgreSQL. They need a **separate, throw-away database** with all
+migrations applied, and refuse to run on a database whose name doesn't contain `test` or `ci`:
+
+```bash
+docker exec wh-sales-platform-postgres-1 createdb -U wh wh_sales_test
+export TEST_DATABASE_URL='postgresql://wh:<password>@localhost:5433/wh_sales_test?schema=public'
+DATABASE_URL=$TEST_DATABASE_URL pnpm --filter @wh/db exec prisma migrate deploy
+pnpm --filter @wh/api exec vitest run test/
+```
 
 ---
 
@@ -120,7 +134,7 @@ GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on ev
 | Job | Checks |
 |---|---|
 | TypeScript workspaces | install (frozen lockfile) → build → typecheck → lint → test → formatting |
-| Database migrations | apply all migrations to an empty PostgreSQL 17 → schema and migrations in sync → seed runs |
+| Database migrations | apply all migrations to an empty PostgreSQL 17 → schema and migrations in sync → seed runs → API database tests |
 | Document engine | ruff → pytest → container image builds |
 
 No secrets are needed: CI uses a throw-away database and a dummy service token.

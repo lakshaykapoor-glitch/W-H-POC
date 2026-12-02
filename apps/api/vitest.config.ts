@@ -7,5 +7,8 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
     environment: 'node',
+    // Booting the Nest app in beforeAll takes ~1 s alone but can exceed the 10 s default when
+    // the whole monorepo runs its tests in parallel.
+    hookTimeout: 30_000,
   },
 });

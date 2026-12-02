@@ -10,6 +10,19 @@ export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
+   * The caller's user record for any authenticated request. A cheap lookup by the token's
+   * object ID; falls back to a full sync on first contact. Disabled users are refused.
+   */
+  async resolve(principal: Principal): Promise<AppUser> {
+    const user = await this.prisma.appUser.findUnique({
+      where: { entraObjectId: principal.objectId },
+    });
+    if (!user) return this.syncFromPrincipal(principal);
+    if (user.status !== 'active') throw AppError.forbidden('Your account is disabled.');
+    return user;
+  }
+
+  /**
    * Creates or refreshes the user record from the verified token on each `/me` call.
    * The organisation must already exist (provisioned for the W&H tenant), so tokens from
    * other tenants can't create accounts.

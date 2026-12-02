@@ -24,6 +24,7 @@ export type JobHandler<T> = (data: T, meta: { id: string; queue: string }) => Pr
 export class JobQueue {
   private readonly boss: PgBoss;
   private started = false;
+  private starting: Promise<void> | undefined;
 
   constructor(options: JobQueueOptions) {
     this.boss = new PgBoss({
@@ -34,8 +35,16 @@ export class JobQueue {
   }
 
   /** Starts pg-boss (creates its schema on first run) and registers all known queues. */
-  async start(): Promise<void> {
-    if (this.started) return;
+  start(): Promise<void> {
+    // Several processors call start() during bootstrap; they all share one start-up.
+    this.starting ??= this.doStart().catch((error: unknown) => {
+      this.starting = undefined;
+      throw error;
+    });
+    return this.starting;
+  }
+
+  private async doStart(): Promise<void> {
     await this.boss.start();
     for (const queue of Object.values(QUEUES) as QueueDefinition[]) {
       await this.boss.createQueue(queue.name, {
@@ -52,6 +61,7 @@ export class JobQueue {
     if (!this.started) return;
     await this.boss.stop({ graceful: true, timeout: 10_000 });
     this.started = false;
+    this.starting = undefined;
   }
 
   async enqueue<T extends object>(
