@@ -78,6 +78,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
+      # `migrate deploy` doesn't generate the client (locally `migrate dev` does), but the seed needs it.
+      - name: Generate Prisma client
+        run: pnpm db:generate
+
       - name: Apply all migrations to an empty database
         run: pnpm --filter @wh/db exec prisma migrate deploy
 

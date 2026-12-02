@@ -20,7 +20,13 @@ class EngineError(Exception):
         self.detail = detail
 
 
-def _problem(status: int, code: str, title: str, detail: str | None, errors: list[dict[str, str]] | None = None):
+def _problem(
+    status: int,
+    code: str,
+    title: str,
+    detail: str | None,
+    errors: list[dict[str, str]] | None = None,
+) -> JSONResponse:
     body: dict[str, object] = {
         "type": f"urn:wh:problem:{code.lower().replace('_', '-')}",
         "title": title,
