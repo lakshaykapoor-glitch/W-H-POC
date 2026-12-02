@@ -96,6 +96,15 @@ jobs:
       - name: Seed runs
         run: pnpm db:seed
 
+      # API tests that need a real database (apps/api/test/*.db.test.ts); skipped elsewhere.
+      - name: Build packages the API depends on
+        run: pnpm turbo run build --filter=@wh/api^...
+
+      - name: API database tests
+        run: pnpm --filter @wh/api exec vitest run test/
+        env:
+          TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
+
   doc-engine:
     name: Document engine (Python)
     runs-on: ubuntu-latest
